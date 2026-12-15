@@ -12,7 +12,7 @@ from docx.enum.table import WD_ROW_HEIGHT_RULE
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Cm, Pt, RGBColor, Twips
+from docx.shared import Cm, Pt, RGBColor
 from PIL import ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,7 +64,13 @@ def line_height(size: float, spacing: float) -> float:
     return points * 2.54 / 72
 
 
-def wrap_count(text: str, size: float, width: float, kind: str = "regular", first_width: float | None = None) -> int:
+def wrap_count(
+    text: str,
+    size: float,
+    width: float,
+    kind: str = "regular",
+    first_width: float | None = None,
+) -> int:
     words = text.split()
     if not words:
         return 1
@@ -111,7 +117,15 @@ def set_run_font(run, name: str, size: float, *, bold: bool = False, italic: boo
             node.set(qn("w:val"), "0")
 
 
-def add_inline(paragraph, text: str, *, size: float = 12, bold: bool = False, italic: bool = False, font: str = FONT) -> None:
+def add_inline(
+    paragraph,
+    text: str,
+    *,
+    size: float = 12,
+    bold: bool = False,
+    italic: bool = False,
+    font: str = FONT,
+) -> None:
     for part in re.split(r"(\*\*[^*]+\*\*|`[^`]+`)", text):
         if not part:
             continue
@@ -126,7 +140,16 @@ def add_inline(paragraph, text: str, *, size: float = 12, bold: bool = False, it
             set_run_font(run, font, size, bold=bold, italic=italic)
 
 
-def apply_spacing(paragraph, *, size: float, spacing: float, before: float = 0, after: float = 0, indent: float = 0, align=WD_ALIGN_PARAGRAPH.JUSTIFY) -> None:
+def apply_spacing(
+    paragraph,
+    *,
+    size: float,
+    spacing: float,
+    before: float = 0,
+    after: float = 0,
+    indent: float = 0,
+    align=WD_ALIGN_PARAGRAPH.JUSTIFY,
+) -> None:
     paragraph.alignment = align
     fmt = paragraph.paragraph_format
     fmt.space_before = Pt(before)
@@ -392,7 +415,11 @@ def parse_blocks(text: str) -> list[tuple]:
             continue
         chunk = [line]
         index += 1
-        while index < len(lines) and lines[index].strip() and not lines[index].startswith(("#", "```")):
+        while (
+            index < len(lines)
+            and lines[index].strip()
+            and not lines[index].startswith(("#", "```"))
+        ):
             chunk.append(lines[index])
             index += 1
         if chunk[0].lstrip().startswith("|"):
@@ -454,7 +481,16 @@ class Thesis:
         run = paragraph.add_run(text)
         set_run_font(run, FONT, size, bold=bold)
 
-    def body(self, text: str, *, size: float = 12, spacing: float = 1.5, indent: float = 1.25, before: float = 0, mark: str | None = None) -> None:
+    def body(
+        self,
+        text: str,
+        *,
+        size: float = 12,
+        spacing: float = 1.5,
+        indent: float = 1.25,
+        before: float = 0,
+        mark: str | None = None,
+    ) -> None:
         first = WIDTH - indent if indent else WIDTH
         lines = wrap_count(text, size, WIDTH, first_width=first)
         height = lines * line_height(size, spacing) + before * 2.54 / 72
@@ -498,7 +534,14 @@ class Thesis:
         paragraph = self.doc.add_paragraph(style=style)
         paragraph.clear()
         align = WD_ALIGN_PARAGRAPH.CENTER if kind == "center" else WD_ALIGN_PARAGRAPH.LEFT
-        apply_spacing(paragraph, size=12, spacing=1.5, before=0 if self.flow.used <= line_height(12, 1.5) + 0.05 else 18, align=align)
+        opens_page = self.flow.used <= line_height(12, 1.5) + 0.05
+        apply_spacing(
+            paragraph,
+            size=12,
+            spacing=1.5,
+            before=0 if opens_page else 18,
+            align=align,
+        )
         # space_before is suppressed by the flow when the heading opens the page.
         if self.pages and shown in self.pages and False:
             pass
@@ -563,11 +606,9 @@ class Thesis:
             "",
             f"Orientador: {ORIENTADOR}.",
             f"Coorientador: {COORIENTADOR.rstrip('.')}.",
-            "Trabalho de Conclusão de Curso "
-            f"({COURSE}) – IFTM, Campus Uberlândia Centro, 2026.",
+            f"Trabalho de Conclusão de Curso ({COURSE}) – IFTM, Campus Uberlândia Centro, 2026.",
             "",
-            "1. Inteligência artificial. 2. Aprendizado de máquina. "
-            "3. Agricultura. I. Título.",
+            "1. Inteligência artificial. 2. Aprendizado de máquina. 3. Agricultura. I. Título.",
         ]
         table = self.doc.add_table(rows=1, cols=1)
         table.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -601,7 +642,13 @@ class Thesis:
                 run = paragraph.add_run(line)
                 set_run_font(run, FONT, 10)
         note_paragraph = self.doc.add_paragraph()
-        apply_spacing(note_paragraph, size=10, spacing=1.0, before=12, align=WD_ALIGN_PARAGRAPH.LEFT)
+        apply_spacing(
+            note_paragraph,
+            size=10,
+            spacing=1.0,
+            before=12,
+            align=WD_ALIGN_PARAGRAPH.LEFT,
+        )
         run = note_paragraph.add_run(note)
         set_run_font(run, FONT, 10)
 
@@ -661,7 +708,8 @@ class Thesis:
         for block in blocks:
             if block[0] == "heading":
                 continue
-            if block[0] == "para" and (block[1].startswith("Palavras-chave") or block[1].startswith("Keywords")):
+            is_keywords = block[1].startswith(("Palavras-chave", "Keywords"))
+            if block[0] == "para" and is_keywords:
                 self.keywords(block[1])
             elif block[0] == "para":
                 self.body(block[1], spacing=1.0, indent=1.25)
@@ -676,7 +724,11 @@ class Thesis:
         paragraph = self.doc.add_paragraph()
         apply_spacing(paragraph, size=12, spacing=1.5, align=WD_ALIGN_PARAGRAPH.LEFT)
         paragraph.paragraph_format.left_indent = Cm(indent)
-        paragraph.paragraph_format.tab_stops.add_tab_stop(Cm(WIDTH), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+        paragraph.paragraph_format.tab_stops.add_tab_stop(
+            Cm(WIDTH),
+            WD_TAB_ALIGNMENT.RIGHT,
+            WD_TAB_LEADER.DOTS,
+        )
         run = paragraph.add_run(label)
         set_run_font(run, FONT, 12, bold=bold)
         tab = paragraph.add_run("\t")
@@ -721,7 +773,14 @@ class Thesis:
         paragraph.paragraph_format.keep_with_next = True
         paragraph.add_run().add_picture(str(path), width=Cm(15.5))
         caption = self.doc.add_paragraph()
-        apply_spacing(caption, size=10, spacing=1.0, before=6, after=6, align=WD_ALIGN_PARAGRAPH.CENTER)
+        apply_spacing(
+            caption,
+            size=10,
+            spacing=1.0,
+            before=6,
+            after=6,
+            align=WD_ALIGN_PARAGRAPH.CENTER,
+        )
         add_inline(caption, label, size=10)
 
     def table(self, raw_caption: str, lines: list[str]) -> None:
@@ -748,7 +807,14 @@ class Thesis:
         if self.doc is None:
             return
         caption = self.doc.add_paragraph()
-        apply_spacing(caption, size=10, spacing=1.0, before=12, after=6, align=WD_ALIGN_PARAGRAPH.CENTER)
+        apply_spacing(
+            caption,
+            size=10,
+            spacing=1.0,
+            before=12,
+            after=6,
+            align=WD_ALIGN_PARAGRAPH.CENTER,
+        )
         caption.paragraph_format.keep_with_next = True
         add_inline(caption, label, size=10)
         table = self.doc.add_table(rows=1 + len(body), cols=len(header))
@@ -818,8 +884,14 @@ class Thesis:
                 references = shown == "REFERÊNCIAS"
                 if references:
                     self.last_author = None
-                if kind_name != "center" or shown in {"REFERÊNCIAS"} or shown.startswith("APÊNDICE"):
-                    entries.append((shown, shown, 1 if kind_name in {"primary", "center"} else level))
+                in_summary = (
+                    kind_name != "center"
+                    or shown in {"REFERÊNCIAS"}
+                    or shown.startswith("APÊNDICE")
+                )
+                if in_summary:
+                    summary_level = 1 if kind_name in {"primary", "center"} else level
+                    entries.append((shown, shown, summary_level))
                 self.heading(level, text, in_summary=True)
                 index += 1
                 continue
@@ -859,9 +931,20 @@ class Thesis:
             index += 1
         return entries
 
-    def compose(self, blocks: list[tuple], entries: list[tuple[str, str, int]] | None, leaves: str) -> list[tuple[str, str, int]]:
-        intro = next(i for i, block in enumerate(blocks) if block[0] == "heading" and block[2].startswith("1 "))
-        abstract = next(i for i, block in enumerate(blocks) if block[0] == "heading" and block[2] == "Abstract")
+    def compose(
+        self,
+        blocks: list[tuple],
+        entries: list[tuple[str, str, int]] | None,
+        leaves: str,
+    ) -> list[tuple[str, str, int]]:
+        intro = next(
+            i
+            for i, block in enumerate(blocks)
+            if block[0] == "heading" and block[2].startswith("1 ")
+        )
+        abstract = next(
+            i for i, block in enumerate(blocks) if block[0] == "heading" and block[2] == "Abstract"
+        )
         self.cover()
         self.title_page()
         self.catalog_card(leaves)
@@ -903,7 +986,12 @@ def leaf_count(flow: Flow) -> int:
     return flow.page
 
 
-def build(blocks: list[tuple], pages: dict[str, int] | None, leaves: str, entries: list[tuple[str, str, int]] | None) -> tuple[Flow, list[tuple[str, str, int]]]:
+def build(
+    blocks: list[tuple],
+    pages: dict[str, int] | None,
+    leaves: str,
+    entries: list[tuple[str, str, int]] | None,
+) -> tuple[Flow, list[tuple[str, str, int]]]:
     doc = Document() if pages is not None else None
     if doc is not None:
         configure_document(doc)
@@ -924,7 +1012,9 @@ def main() -> None:
     print("folhas", leaf_count(flow))
     print("desvio", len(drifted))
     for label, page in flow.marks.items():
-        if label.startswith(("1 ", "2 ", "3 ", "4 ", "5 ", "6 ", "REFER", "APÊND", "SUM", "RESUMO", "LISTA")):
+        if label.startswith(
+            ("1 ", "2 ", "3 ", "4 ", "5 ", "6 ", "REFER", "APÊND", "SUM", "RESUMO", "LISTA")
+        ):
             print(f"{page:02d}  {label}")
 
 

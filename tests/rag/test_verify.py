@@ -70,8 +70,7 @@ def test_verify_rejects_a_claim_that_the_requested_year_is_missing() -> None:
 def test_verify_rejects_a_refusal_over_a_peer_list() -> None:
     """A narrative cannot replace the cluster peers with a claim that the facts are missing."""
     reference = (
-        "Municípios no mesmo cluster: Uberaba, Unaí. "
-        "O grupo é Alta escala / Alta produtividade."
+        "Municípios no mesmo cluster: Uberaba, Unaí. O grupo é Alta escala / Alta produtividade."
     )
     answer = (
         "FATOS não fornece informações sobre outros municípios que produzem soja. "
