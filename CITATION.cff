@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: >-
+  Se você usar este software ou os resultados arquivados, cite a versão 1.0.0,
+  marco da defesa de TCC aprovada.
+title: >-
+  Aquele Trem: análise, agrupamento e predição da produção agrícola municipal
+  de Minas Gerais com aprendizado de máquina e consulta fundamentada em dados
+abstract: >-
+  Plataforma que processa a PAM/IBGE (SIDRA 5457, 2000–2025) para agrupar
+  municípios mineiros, prever a quantidade produzida sob validação temporal e
+  responder consultas com números rastreáveis a ferramentas SQL. A versão
+  1.0.0 congela as execuções defendidas e os vereditos das hipóteses H1, H2 e H3.
+type: software
+version: 1.0.0
+date-released: 2026-12-14
+repository-code: https://github.com/andrelvicente/aquele-trem
+url: https://github.com/andrelvicente/aquele-trem/releases/tag/v1.0.0
+authors:
+  - family-names: Vicente Silva
+    given-names: André Luiz
+    affiliation: Instituto Federal do Triângulo Mineiro, Campus Uberlândia Centro
+keywords:
+  - produção agrícola municipal
+  - Minas Gerais
+  - PAM
+  - IBGE
+  - SIDRA 5457
+  - clustering
+  - previsão em painel
+  - consulta fundamentada
+preferred-citation:
+  type: software
+  title: >-
+    Aquele Trem: análise, agrupamento e predição da produção agrícola municipal
+    de Minas Gerais com aprendizado de máquina e consulta fundamentada em dados
+  authors:
+    - family-names: Vicente Silva
+      given-names: André Luiz
+  year: 2026
+  version: 1.0.0
+  url: https://github.com/andrelvicente/aquele-trem/releases/tag/v1.0.0
+  notes: >-
+    Versão 1.0.0, marco da defesa de TCC aprovada. IFTM, Campus Uberlândia
+    Centro, 2026. Orientador: Carlos Magno Queiroz. Coorientador: Clarimundo
+    Machado Jr. Registro científico em docs/releases/v1.0.0.md.
