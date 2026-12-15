@@ -57,11 +57,13 @@ python_version = "3.12"
 strict = true
 warn_unused_configs = true
 explicit_package_bases = true
+mypy_path = "mypy_stubs"
 packages = ["etl", "db", "ml", "rag", "app", "tests"]
 
 [[tool.mypy.overrides]]
 module = [
     "joblib",
+    "llama_index.*",
     "plotly",
     "plotly.*",
     "sklearn.*",
