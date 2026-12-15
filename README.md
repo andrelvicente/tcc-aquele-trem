@@ -2,6 +2,8 @@
 
 Plataforma inteligente para análise, agrupamento, predição e consulta da produção agrícola municipal de Minas Gerais utilizando clustering, modelos preditivos e RAG.
 
+**Versão 1.0.0** (14 de dezembro de 2026). Marco da defesa de TCC aprovada de André Luiz Vicente Silva, IFTM, Campus Uberlândia Centro, com orientação de Carlos Magno Queiroz e coorientação de Clarimundo Machado Jr. O registro científico desta versão, com execuções, hipóteses e limites, está em [`docs/releases/v1.0.0.md`](docs/releases/v1.0.0.md).
+
 ---
 
 ## Problema e Objetivos
