@@ -15,4 +15,6 @@ jobs:
           fetch-depth: 0
 
       - name: Reject Cursor as author or co-author
-        run: python3 .githooks/check_history.py
+        # e416579 introduced this rule. Commits already on main before it keep
+        # their trailers; rewriting published history is out of scope.
+        run: python3 .githooks/check_history.py e416579653e7dbed20044f21dea825922161ff6f..HEAD
