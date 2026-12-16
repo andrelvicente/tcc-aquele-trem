@@ -19,9 +19,9 @@ aiosqlite==0.22.1
 alembic==1.20.0
     # via
     #   aquele-trem (pyproject.toml)
-altair==6.3.0
+annotated-doc==0.0.7
     # via
-    #   streamlit
+    #   fastapi
 annotated-types==0.8.0
     # via
     #   pydantic
@@ -30,7 +30,6 @@ anyio==4.15.1
     #   httpx
     #   openai
     #   starlette
-    #   streamlit
 ast-serialize==0.11.2
     # via
     #   mypy
@@ -42,10 +41,6 @@ attrs==26.1.0
 banks==2.5.1
     # via
     #   llama-index-core
-branca==0.8.2
-    # via
-    #   folium
-    #   streamlit-folium
 certifi==2026.7.22
     # via
     #   httpcore
@@ -57,6 +52,7 @@ cffi==2.1.1
 charset-normalizer==3.5.1
     # via
     #   requests
+
 click==8.5.0
     # via
     #   nltk
@@ -94,10 +90,9 @@ filetype==1.2.0
     # via
     #   banks
     #   llama-index-core
-folium==0.20.0
+fastapi==0.168.1
     # via
     #   aquele-trem (pyproject.toml)
-    #   streamlit-folium
 frozenlist==1.8.0
     # via
     #   aiohttp
@@ -448,14 +443,7 @@ sqlalchemy==2.0.54
     #   llama-index-core
 starlette==1.6.0
     # via
-    #   streamlit
-streamlit==1.64.0
-    # via
-    #   aquele-trem (pyproject.toml)
-    #   streamlit-folium
-streamlit-folium==0.27.4
-    # via
-    #   aquele-trem (pyproject.toml)
+    #   fastapi
 tenacity==9.1.4
     # via
     #   llama-index-core
@@ -516,10 +504,7 @@ urllib3==2.8.0
     #   requests
 uvicorn==0.53.0
     # via
-    #   streamlit
-watchdog==6.0.0
-    # via
-    #   streamlit
+    #   aquele-trem (pyproject.toml)
 websockets==16.1.1
     # via
     #   streamlit

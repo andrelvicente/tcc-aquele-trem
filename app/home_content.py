@@ -1,4 +1,4 @@
-"""Pure copy and facts for the Streamlit home page (defense-oriented)."""
+"""Pure copy and facts for the dashboard home page (defense-oriented)."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ class DefenseHome:
 
 
 def defense_home() -> DefenseHome:
-    """Facts and navigation copy for the landing page. No Streamlit / I/O."""
+    """Facts and navigation copy for the landing page. No UI / I/O."""
     return DefenseHome(
         title="Aquele Trem",
         subtitle=(
@@ -76,12 +76,12 @@ def defense_home() -> DefenseHome:
             StackItem("Dados", "Pandas, Polars, PostgreSQL 16"),
             StackItem("ML", "Scikit-learn, XGBoost"),
             StackItem("RAG", "LlamaIndex, pgvector"),
-            StackItem("Backend", "SQLAlchemy, Alembic, Pydantic"),
-            StackItem("Interface", "Streamlit, Plotly, Folium"),
+            StackItem("Backend", "FastAPI, SQLAlchemy, Alembic, Pydantic"),
+            StackItem("Interface", "React, Plotly.js, Leaflet"),
         ),
         architecture_notes=(
             "Painel ETL → PostgreSQL; agrupamento e predição gravam resultados "
-            "com run_id. O Streamlit só lê — não retreina ao mudar o filtro.",
+            "com run_id. A UI só lê via HTTP — não retreina ao mudar o filtro.",
             "No chat, números vêm de ferramentas SQL com parâmetros vinculados. "
             "O LLM não escreve SQL nem calcula produção.",
             "Agrupamento e predição usam o recorte de Minas Gerais (853 municípios). "
@@ -98,7 +98,8 @@ def defense_home() -> DefenseHome:
             "python -m etl.pipeline && python -m db.loaders",
             "python -m ml.features && python -m ml.clustering && python -m ml.prediction",
             "python -m rag.pipeline",
-            "streamlit run app/main.py",
+            "uvicorn app.http.app:app --reload --port 8000",
+            "cd frontend && npm install && npm run dev",
         ),
         pages=(
             PageGuide(

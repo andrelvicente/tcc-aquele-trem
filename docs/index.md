@@ -10,7 +10,7 @@ A versão **1.0.0** (14 de dezembro de 2026) é o marco da defesa aprovada. A le
 |-------|-----------|
 | [releases/v1.0.0.md](releases/v1.0.0.md) | Marco da defesa: protocolo, números e limites da versão 1.0.0 |
 | [conventions.md](conventions.md) | Como documentar descobertas (obrigatório para agentes e humanos) |
-| [decisions/](decisions/) | ADRs — Architecture / Analysis Decision Records |
+| [decisions/](decisions/) | ADRs — Architecture / Analysis Decision Records (inclui [014-ui-http-react.md](decisions/014-ui-http-react.md)) |
 | [cp4-clustering/](cp4-clustering/) | Clustering de municípios MG por cultura (CP4) |
 | [cp5-prediction/](cp5-prediction/) | Predição de produção agrícola MG (CP5) |
 | [cp6-rag/](cp6-rag/) | Consulta em linguagem natural (CP6) |
@@ -23,7 +23,7 @@ A versão **1.0.0** (14 de dezembro de 2026) é o marco da defesa aprovada. A le
 | CP4 | Concluído (v3; reexecução v5 com o mesmo k) | [cp4-clustering/](cp4-clustering/) — v1–v4 arquivados |
 | CP5 | Concluído (v6 no protocolo de 2018–2019; v5 no protocolo anterior) | [cp5-prediction/](cp5-prediction/) — v1–v5 arquivados |
 | CP6 | Concluído (v3 ponta a ponta; v4 do catálogo interno) | [cp6-rag/](cp6-rag/) |
-| CP8 | Concluído | Dashboard Streamlit em `app/`; ver `README.md` |
+| CP8 | Concluído | Defesa em Streamlit (1.0.0); UI atual React + FastAPI — ver `README.md` e [ADR 014](decisions/014-ui-http-react.md) |
 | CP9 | Aberto | Integração ponta a ponta; ver `README.md` |
 
 ## Princípio de preservação

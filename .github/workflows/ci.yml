@@ -32,6 +32,12 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
       - name: Install dev dependencies
         run: pip install --upgrade pip && pip install -r requirements.txt && pip install -e . --no-deps
 
@@ -40,6 +46,10 @@ jobs:
 
       - name: ruff — format check
         run: ruff format --check .
+
+      - name: frontend — build
+        working-directory: frontend
+        run: npm ci && npm run build
 
   # ── 2. Type checking ──────────────────────────────────────────────────────
   typecheck:

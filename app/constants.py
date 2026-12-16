@@ -1,4 +1,4 @@
-"""Shared constants for the Streamlit dashboard."""
+"""Shared constants for the dashboard API."""
 
 from __future__ import annotations
 

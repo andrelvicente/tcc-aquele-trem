@@ -51,15 +51,17 @@ flowchart TD
     CLU["Clustering"]
     PRED["Predição"]
     RAG["RAG"]
-    APP["Streamlit"]
+    API["FastAPI app/http"]
+    WEB["React frontend/"]
 
     IBGE --> ETL --> PG
     PG --> FEAT --> PG
     PG --> CLU --> PG
     PG --> PRED --> PG
-    PG --> RAG --> APP
-    CLU --> APP
-    PRED --> APP
+    PG --> RAG --> API
+    CLU --> API
+    PRED --> API
+    API --> WEB
 ```
 
 ---
@@ -72,8 +74,8 @@ flowchart TD
 | Dados | Pandas, Polars, PostgreSQL |
 | ML | Scikit-learn, XGBoost |
 | RAG | LlamaIndex, pgvector |
-| Backend | SQLAlchemy, Alembic, Pydantic |
-| Interface | Streamlit, Plotly, Folium |
+| Backend | FastAPI, SQLAlchemy, Alembic, Pydantic |
+| Interface | React, Plotly.js, Leaflet |
 
 ---
 
@@ -93,7 +95,8 @@ aquele-trem/
 ├── ml/prediction/
 ├── ml/features/
 ├── rag/
-├── app/                         # Streamlit (CP8)
+├── app/                         # queries + HTTP FastAPI
+├── frontend/                    # React (Vite + TypeScript)
 └── tests/
 ```
 
@@ -157,11 +160,13 @@ python -m ml.prediction
 # 6. Glossário do chat. A ingestão chama a API de embedding e precisa de chave.
 python -m rag.pipeline
 
-# 7. App Streamlit (CP8)
-streamlit run app/main.py
+# 7. API HTTP e UI React
+uvicorn app.http.app:app --reload --port 8000
+# em outro terminal
+cd frontend && npm install && npm run dev
 ```
 
-`make setup` para no carregamento da PAM. Não chama `ml.features`, `ml.clustering`, `ml.prediction` nem `rag.pipeline`, e não chama a API de embedding.
+`make setup` para no carregamento da PAM. Não chama `ml.features`, `ml.clustering`, `ml.prediction` nem `rag.pipeline`, e não chama a API de embedding. `make api` sobe a API; `make web` sobe o frontend.
 
 ---
 
@@ -278,21 +283,25 @@ Documentação: `docs/cp6-rag/`
 
 ---
 
-### CP8 — Interface Streamlit `[x]`
+### CP8 — Interface `[x]`
 
-- [x] Dashboard: mapa MG por cluster (folium), filtros cultura/algoritmo
+Entrega da defesa (1.0.0): dashboard Streamlit com cinco telas. A UI atual de paridade é React + FastAPI.
+
+- [x] Dashboard: mapa MG por cluster, filtros cultura/algoritmo
 - [x] Mapa de calor: cultura predominante de cada município, ou uma cultura, medida e período
-- [x] Análise municipal: série histórica + previsão (Plotly)
-- [x] Tabelas de clusters (`st.dataframe`)
-- [x] Chat RAG (`st.chat_message` / `st.chat_input`)
+- [x] Análise municipal: série histórica + previsão
+- [x] Tabelas de clusters
+- [x] Chat RAG
 
-**DoD:** cinco telas integradas; `streamlit run app/main.py` sem erros. ✅
+**DoD (defesa):** cinco telas integradas. ✅  
+**UI atual:** `frontend/` + `app/http`.
 
 ```bash
-streamlit run app/main.py
+uvicorn app.http.app:app --reload --port 8000
+cd frontend && npm install && npm run dev
 ```
 
-Estrutura: `app/main.py`, `app/pages/` (5 telas), `app/queries/` (acesso ao PostgreSQL).
+Estrutura: `app/http/` (API), `app/queries/` (acesso ao PostgreSQL), `frontend/` (React).
 Pré-requisitos: CP1–CP6 executados; PostgreSQL ativo; chave LLM no `.env` para o chat RAG.
 
 ---
@@ -300,7 +309,7 @@ Pré-requisitos: CP1–CP6 executados; PostgreSQL ativo; chave LLM no `.env` par
 ### CP9 — Integração `[ ]`
 
 - [ ] Teste ponta a ponta (raw → resposta citada). Continua dependente de banco local e não foi executado nesta revisão
-- [x] O README chega até o chat: `python -m rag.pipeline` está no Setup, antes do Streamlit
+- [x] O README chega até o chat: `python -m rag.pipeline` está no Setup, antes da API e do frontend
 - [ ] Resultados documentados para o TCC
 
 **DoD:** sistema executável do zero seguindo este README.

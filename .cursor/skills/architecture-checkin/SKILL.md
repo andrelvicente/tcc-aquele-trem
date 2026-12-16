@@ -19,7 +19,7 @@ North: `docs/architecture-review/review-v1.md`. Read only the `ARQ` section you 
 
 ## Before the diff
 
-Failing test first. Keep session, files, and Streamlit out of the function that holds the rule. Update the layer rule in the same change when the practice changes.
+Failing test first. Keep session, files, and UI I/O out of the function that holds the rule. Update the layer rule in the same change when the practice changes.
 
 Pytest uses the owner URL against `aquele_trem_test`. The fixture truncates analytical tables. `DATABASE_URL_APP` cannot write those tables.
 

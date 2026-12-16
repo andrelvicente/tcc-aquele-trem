@@ -1,4 +1,4 @@
-.PHONY: setup venv dev stop run
+.PHONY: setup venv dev stop run api web
 
 ## Cria o ambiente virtual, instala dependências e sobe os serviços
 setup:
@@ -38,13 +38,33 @@ venv:
 	@echo "    source .venv/bin/activate"
 	@echo ""
 
-## Sobe o Docker, ativa o ambiente virtual e abre o Streamlit
+## Sobe o Docker e a API HTTP
+api:
+	@test -d .venv || $(MAKE) venv
+	@echo "==> Subindo serviços com Docker..."
+	docker compose up -d
+	@echo "==> Subindo API FastAPI..."
+	. .venv/bin/activate && exec uvicorn app.http.app:app --reload --port 8000
+
+## Sobe o frontend React (proxy /api → :8000)
+web:
+	@echo "==> Subindo frontend Vite..."
+	cd frontend && npm install && npm run dev
+
+## Sobe Docker, API (:8000) e frontend (:5173)
 run:
 	@test -d .venv || $(MAKE) venv
 	@echo "==> Subindo serviços com Docker..."
 	docker compose up -d
-	@echo "==> Subindo Streamlit..."
-	. .venv/bin/activate && exec streamlit run app/main.py
+	@echo "==> Subindo API FastAPI e frontend Vite..."
+	@bash -c 'set -euo pipefail; \
+		cleanup() { kill $$api_pid 2>/dev/null || true; }; \
+		trap cleanup EXIT INT TERM; \
+		. .venv/bin/activate; \
+		uvicorn app.http.app:app --reload --port 8000 & \
+		api_pid=$$!; \
+		cd frontend && npm install && npm run dev; \
+		wait $$api_pid'
 
 ## Sobe os serviços (ambiente já criado)
 dev:

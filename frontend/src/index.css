@@ -1,0 +1,308 @@
+:root {
+  color: #1a1a1a;
+  background: #f6f4ef;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  line-height: 1.45;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: #173528;
+  color: #f4f7f2;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sidebar h1 {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 1.35rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.sidebar a {
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.4rem;
+  color: #d7e4d8;
+}
+
+.sidebar a.active,
+.sidebar a:hover {
+  background: #244c38;
+  color: #fff;
+}
+
+.content {
+  padding: 1.5rem 1.75rem 2.5rem;
+}
+
+.page-title {
+  margin: 0 0 0.35rem;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 1.8rem;
+}
+
+.page-caption {
+  margin: 0 0 1.25rem;
+  color: #4d5a52;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.9rem 1rem;
+  background: #fff;
+  border: 1px solid #ddd6c8;
+  border-radius: 0.5rem;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: #3f4b44;
+}
+
+.filters select,
+.filters input,
+.chat-form input {
+  min-width: 12rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #c9c1b2;
+  border-radius: 0.35rem;
+  background: #fff;
+  font: inherit;
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.metric {
+  background: #fff;
+  border: 1px solid #ddd6c8;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  min-width: 10rem;
+}
+
+.metric span {
+  display: block;
+  font-size: 0.8rem;
+  color: #667068;
+}
+
+.metric strong {
+  font-size: 1.25rem;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #ddd6c8;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.warning,
+.error,
+.info {
+  padding: 0.75rem 1rem;
+  border-radius: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.warning {
+  background: #fff4d6;
+  border: 1px solid #e6c96a;
+}
+
+.error {
+  background: #fde8e8;
+  border: 1px solid #e2a0a0;
+}
+
+.info {
+  background: #e7f1ff;
+  border: 1px solid #9bb7df;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  border-bottom: 1px solid #e5dfd3;
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  vertical-align: top;
+}
+
+th {
+  background: #f3efe6;
+}
+
+.map-frame {
+  height: 560px;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid #ddd6c8;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatch {
+  width: 0.9rem;
+  height: 0.9rem;
+  display: inline-block;
+}
+
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.chat-bubble {
+  background: #fff;
+  border: 1px solid #ddd6c8;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+}
+
+.chat-bubble.user {
+  background: #eef5ef;
+}
+
+.chat-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chat-form input {
+  flex: 1;
+}
+
+button,
+.button {
+  border: 0;
+  border-radius: 0.35rem;
+  background: #1f6b45;
+  color: #fff;
+  padding: 0.45rem 0.85rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #5b675f;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.suggestions button {
+  background: #2d4a68;
+}
+
+ precode,
+.code-block {
+  white-space: pre-wrap;
+  background: #f3efe6;
+  padding: 0.75rem;
+  border-radius: 0.4rem;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}

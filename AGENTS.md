@@ -9,10 +9,11 @@ Open one layer skill before a diff. One theme per session (`architecture-checkin
 | Any adaptation | `architecture-north.mdc` | `architecture-checkin` |
 | ETL or loaders | `etl-patterns.mdc`, `database-patterns.mdc` | `data-loading`, `ibge-sidra-etl` |
 | Prediction or clustering | `ml-patterns.mdc` | `ml-evaluation`, `research-docs` |
-| RAG or the chat page | `rag-patterns.mdc`, `app-patterns.mdc` | `rag-guardrails` |
+| RAG or the chat HTTP | `rag-patterns.mdc`, `app-patterns.mdc` | `rag-guardrails` |
+| React UI | `frontend-standards.mdc` | — |
 | Thesis docs | `docs-conventions.mdc` | `research-docs` |
 | Checkpoint status | `project-context.mdc` | `checkpoint-guide` |
 
-UI is Streamlit. `frontend-standards.mdc` only blocks a `frontend/` package that does not exist.
+UI is React in `frontend/`. The FastAPI adapter is `app/http`. Queries stay in `app/queries`.
 
 Python: 3.12, `pathlib.Path`, `logging`, ruff, mypy strict. `RANDOM_STATE = 42`. No `print` in production code.
