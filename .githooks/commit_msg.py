@@ -7,9 +7,7 @@ from pathlib import Path
 
 from cursor_author import is_cursor_person, read_ident, strip_cursor_trailers
 
-_REJECTION = (
-    "O agente do Cursor não pode ser autor nem committer deste repositório.\n"
-)
+_REJECTION = "O agente do Cursor não pode ser autor nem committer deste repositório.\n"
 
 
 def main(argv: list[str]) -> int:

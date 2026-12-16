@@ -39,9 +39,7 @@ def main() -> int:
         if reasons:
             problems.append(f"{sha} ({', '.join(reasons)})")
     if problems:
-        sys.stderr.write(
-            "O agente do Cursor não pode ser contribuidor deste repositório:\n"
-        )
+        sys.stderr.write("O agente do Cursor não pode ser contribuidor deste repositório:\n")
         for problem in problems:
             sys.stderr.write(f"- {problem}\n")
         return 1
