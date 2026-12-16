@@ -1,33 +1,17 @@
-"""Repo root must be importable when Streamlit starts under app/."""
+"""HTTP package imports without Streamlit."""
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
+import importlib
+
+from fastapi.testclient import TestClient
 
 
-def test_path_setup_adds_repo_root_and_etl_imports() -> None:
-    """Simulate Cloud: only app/ on path, then path_setup restores packages."""
-    repo_root = Path(__file__).resolve().parents[2]
-    app_dir = repo_root / "app"
-    root_s = str(repo_root)
-    app_s = str(app_dir)
-
-    saved = list(sys.path)
-    try:
-        sys.path[:] = [p for p in sys.path if Path(p).resolve() != repo_root]
-        if app_s not in sys.path:
-            sys.path.insert(0, app_s)
-        sys.modules.pop("path_setup", None)
-        sys.modules.pop("etl", None)
-        sys.modules.pop("etl.constants", None)
-
-        import path_setup
-
-        assert path_setup._ROOT_STR == root_s
-        assert root_s in sys.path
-        from etl.constants import YEAR_MIN
-
-        assert YEAR_MIN >= 2000
-    finally:
-        sys.path[:] = saved
+def test_http_app_imports_without_streamlit() -> None:
+    module = importlib.import_module("app.http.app")
+    assert "streamlit" not in module.__dict__
+    client = TestClient(module.create_app())
+    response = client.get("/api/home")
+    assert response.status_code == 200
+    assert response.json()["title"] == "Aquele Trem"
+    assert client.get("/api/chat/status").status_code == 200

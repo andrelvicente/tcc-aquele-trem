@@ -1,11 +1,11 @@
 ---
-description: Scope, data boundary, and checkpoint status
+description: Project context for Aquele Trem
 alwaysApply: true
 ---
 
 # Project context
 
-TCC analytics for Minas Gerais municipalities: clustering, prediction, RAG, Streamlit.
+TCC analytics for Minas Gerais municipalities: clustering, prediction, RAG, React.
 
 - Sole source: SIDRA 5457, `data/ibge_pam_raw_dataset.csv` (the one tracked file under `data/`). Parquet stays gitignored.
 - One wide CSV. No climate, NASA, market, or other APIs. `poc/` is reference only.

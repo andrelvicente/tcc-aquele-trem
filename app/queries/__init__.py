@@ -1,4 +1,4 @@
-"""Database query helpers for the Streamlit dashboard."""
+"""Database query helpers for the dashboard HTTP API."""
 
 from app.queries.clusters import (
     get_cluster_run_ids,

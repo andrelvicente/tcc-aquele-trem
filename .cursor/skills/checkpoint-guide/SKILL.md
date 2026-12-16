@@ -24,6 +24,6 @@ Sentinel target is `None`. `".."` and `"..."` stay `None` through Parquet and Po
 
 ## CP9
 
-The definition of done is in `README.md`: compose, `alembic upgrade head`, ETL, loaders, and Streamlit, with reproducible versions. One theme per session. Test first.
+The definition of done is in `README.md`: compose, `alembic upgrade head`, ETL, loaders, API and frontend, with reproducible versions. One theme per session. Test first.
 
 Order: CP0 → CP1 → CP2 → CP3 → CP4 and CP5 → CP6 → CP8 → CP9.

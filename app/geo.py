@@ -13,10 +13,8 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 import pandas as pd
-import streamlit as st
 
 from app.constants import (
-    FRAME_CACHE_TTL,
     MG_GEOJSON_PATH,
     MG_GEOJSON_URL,
     MG_LOCALIDADES_PATH,
@@ -77,9 +75,8 @@ def _fetch_localidades_from_api() -> list[dict[str, Any]]:
     return payload
 
 
-@st.cache_data(show_spinner="Carregando malha municipal de MG...", ttl=FRAME_CACHE_TTL)
-def load_mg_geojson() -> dict[str, Any]:
-    """Return MG GeoJSON, using local cache when available."""
+def fetch_mg_geojson() -> dict[str, Any]:
+    """Return MG GeoJSON, using the on-disk cache when available."""
     if MG_GEOJSON_PATH.exists():
         try:
             cached = _load_json_from_disk(MG_GEOJSON_PATH)
@@ -102,8 +99,12 @@ def load_mg_geojson() -> dict[str, Any]:
         raise RuntimeError(msg) from exc
 
 
-@st.cache_data(show_spinner=False, ttl=FRAME_CACHE_TTL)
-def load_mg_localidades() -> dict[str, str]:
+def load_mg_geojson() -> dict[str, Any]:
+    """Return MG GeoJSON (alias kept for callers and tests)."""
+    return fetch_mg_geojson()
+
+
+def fetch_mg_localidades() -> dict[str, str]:
     """Return IBGE code to municipality name mapping for MG."""
     if MG_LOCALIDADES_PATH.exists():
         try:
@@ -125,6 +126,11 @@ def load_mg_localidades() -> dict[str, str]:
             return {str(key): str(value) for key, value in cached.items()}
         msg = "Não foi possível carregar os nomes dos municípios de MG."
         raise RuntimeError(msg) from exc
+
+
+def load_mg_localidades() -> dict[str, str]:
+    """Return IBGE code mapping (alias kept for callers and tests)."""
+    return fetch_mg_localidades()
 
 
 def _feature_codarea(feature: dict[str, Any]) -> str:
@@ -180,7 +186,6 @@ def join_clusters_to_geojson(
     return {**geojson, "features": enriched_features}
 
 
-@st.cache_data(show_spinner=False, ttl=FRAME_CACHE_TTL)
 def cached_cluster_geojson(
     cultura_slug: str,
     algoritmo: str,
@@ -189,7 +194,7 @@ def cached_cluster_geojson(
     clusters: pd.DataFrame,
     codarea_to_name: dict[str, str],
 ) -> dict[str, Any]:
-    """Cache the enriched mesh for one crop, algorithm and clustering run."""
+    """Enrich the mesh for one crop, algorithm and clustering run."""
     del cultura_slug, algoritmo, run_id
     return join_clusters_to_geojson(geojson, clusters, codarea_to_name=codarea_to_name)
 
@@ -262,7 +267,6 @@ def choropleth_breaks(values: pd.Series) -> list[float]:
     return breaks
 
 
-@st.cache_data(show_spinner=False, ttl=FRAME_CACHE_TTL)
 def cached_valor_geojson(
     cultura_slug: str,
     variavel: str,
@@ -271,7 +275,7 @@ def cached_valor_geojson(
     valores: pd.DataFrame,
     codarea_to_name: dict[str, str],
 ) -> dict[str, Any]:
-    """Cache the enriched mesh for one crop, measure and period."""
+    """Enrich the mesh for one crop, measure and period."""
     del cultura_slug, variavel, ano
     return join_valores_to_geojson(geojson, valores, codarea_to_name=codarea_to_name)
 
@@ -312,7 +316,6 @@ def join_predominante_to_geojson(
     return {**geojson, "features": enriched_features}
 
 
-@st.cache_data(show_spinner=False, ttl=FRAME_CACHE_TTL)
 def cached_predominante_geojson(
     variavel: str,
     ano: str,
@@ -320,7 +323,7 @@ def cached_predominante_geojson(
     predominante: pd.DataFrame,
     codarea_to_name: dict[str, str],
 ) -> dict[str, Any]:
-    """Cache the enriched mesh for one measure and period of the predominant map."""
+    """Enrich the mesh for one measure and period of the predominant map."""
     del variavel, ano
     return join_predominante_to_geojson(
         geojson,

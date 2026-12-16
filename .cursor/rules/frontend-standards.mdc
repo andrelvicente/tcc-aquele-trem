@@ -1,9 +1,15 @@
 ---
-description: There is no frontend package. UI rules are app-patterns.mdc
+description: React frontend patterns for the Aquele Trem dashboard
 globs: "frontend/**/*.{ts,tsx}"
 alwaysApply: false
 ---
 
-# No frontend package
+# Frontend Standards
 
-The dashboard is Streamlit. Follow `app-patterns.mdc`. Do not add a React app.
+The UI lives in `frontend/` (Vite, React, TypeScript). It talks only to `/api` through the Vite proxy. It does not open the database.
+
+- Routes: `/`, `/analise`, `/clusters`, `/mapa-clusters`, `/mapa`, `/chat`.
+- Charts use Plotly.js. Maps use Leaflet with OpenStreetMap tiles.
+- Empty-state and failure copy stays in Portuguese and matches the former Streamlit pages.
+- Chat history and `previous_intent` stay in the browser. Feedback posts `/api/chat/feedback`.
+- Shared filter labels come from `GET /api/catalog`. Do not hard-code crop or model lists in the client when the catalog already provides them.

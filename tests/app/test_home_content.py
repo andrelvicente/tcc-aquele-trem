@@ -1,4 +1,4 @@
-"""Home copy for the defense landing page stays factual and Streamlit-free."""
+"""Home copy for the defense landing page stays factual and UI-free."""
 
 from __future__ import annotations
 
@@ -29,7 +29,8 @@ def test_home_content_exposes_defense_facts() -> None:
 
     assert any("docker compose" in step for step in home.reproduction_steps)
     assert any("etl.pipeline" in step for step in home.reproduction_steps)
-    assert any("streamlit run app/main.py" in step for step in home.reproduction_steps)
+    assert any("uvicorn app.http.app:app" in step for step in home.reproduction_steps)
+    assert any("npm run dev" in step for step in home.reproduction_steps)
 
     page_names = {page.name for page in home.pages}
     assert {"Dashboard", "Análise Municipal", "Chat RAG", "Clusters", "Mapa de Calor"} <= page_names

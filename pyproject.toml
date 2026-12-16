@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.13",
-    "folium>=0.19",
+    "fastapi>=0.115",
     "llama-index>=0.12",
     "llama-index-embeddings-openai>=0.3",
     "llama-index-llms-gemini>=0.4",
@@ -25,8 +25,7 @@ dependencies = [
     "pydantic-settings>=2.6",
     "scikit-learn>=1.5",
     "sqlalchemy>=2.0",
-    "streamlit>=1.40",
-    "streamlit-folium>=0.24",
+    "uvicorn>=0.32",
     "xgboost>=2.1",
 ]
 
@@ -67,7 +66,6 @@ module = [
     "plotly",
     "plotly.*",
     "sklearn.*",
-    "streamlit_folium",
 ]
 ignore_missing_imports = true
 

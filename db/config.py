@@ -46,7 +46,7 @@ def get_database_url() -> str:
 
 
 def get_app_database_url() -> str:
-    """URL for Streamlit and RAG query. It is not the migration role."""
+    """URL for the HTTP app and RAG query. It is not the migration role."""
     load_dotenv()
     explicit_url = os.getenv("DATABASE_URL_APP")
     if explicit_url:

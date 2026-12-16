@@ -43,6 +43,14 @@ venv/
 !docs/**/
 !docs/**/*.json
 
+# Frontend package manifests (Vite / npm)
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/tsconfig.json
+!frontend/tsconfig.app.json
+!frontend/tsconfig.node.json
+!frontend/.oxlintrc.json
+
 # Result folders
 data/*
 !data/processed/
