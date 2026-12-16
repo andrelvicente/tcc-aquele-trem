@@ -1,5 +1,5 @@
 ---
-description: Commit types and branch names
+description: Commit types, branch names, and authorship
 alwaysApply: true
 ---
 
@@ -14,3 +14,7 @@ Scopes: `etl`, `db`, `ml`, `rag`, `app`.
 Branches: `feature/cp{N}-{short-description}`. One theme per branch.
 
 Do not commit `*.parquet` or other `data/` files. `data/ibge_pam_raw_dataset.csv` stays tracked. Do not evolve `poc/`.
+
+The Cursor agent is not a contributor. Author and committer stay the human identity already configured in git. Do not add `Co-authored-by: Cursor <cursoragent@cursor.com>`, `Made-with: Cursor`, or `Made with Cursor`. Do not pass `--author`, `GIT_AUTHOR_*`, or `GIT_COMMITTER_*` to put the agent on a commit, and do not use `--no-verify` to skip that check.
+
+`.githooks/commit-msg` strips those trailers and rejects a Cursor author or committer. CI rejects history that still lists the agent.

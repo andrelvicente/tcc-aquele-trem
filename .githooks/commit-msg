@@ -1,0 +1,6 @@
+#!/bin/sh
+# Remove Cursor attribution and reject a Cursor author or committer.
+root=$(git rev-parse --show-toplevel) || exit 1
+cd "$root" || exit 1
+export PYTHONPATH="$root/.githooks${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 "$root/.githooks/commit_msg.py" "$1"
