@@ -166,7 +166,8 @@ export function AnalisePage() {
     <>
       <h2 className="page-title">Análise Municipal</h2>
       <p className="page-caption">
-        Série histórica de produção e comparação com previsões dos modelos.
+        Entenda como a produção evoluiu no município e compare com as estimativas dos
+        modelos. Valores observados e previstos aparecem juntos no gráfico.
       </p>
 
       <div className="filters">

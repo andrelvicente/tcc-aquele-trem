@@ -103,9 +103,11 @@ export function ChatPage() {
 
   return (
     <>
-      <h2 className="page-title">Chat RAG</h2>
+      <h2 className="page-title">Chat</h2>
       <p className="page-caption">
-        Faça perguntas em linguagem natural sobre produção, clusters e previsões.
+        Pergunte em linguagem natural sobre produção, clusters e previsões. Números
+        vêm da base; quando não houver evidência suficiente, a resposta deixa isso
+        explícito.
       </p>
 
       {status ? (
