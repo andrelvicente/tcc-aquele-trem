@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { api } from '../api/client'
+import { MapLegend } from '../cartography/MapLegend'
+import { MAP_MISSING, clusterColor } from '../cartography/scales'
 import { DataTable } from '../components/DataTable'
 import { GeoMap } from '../components/GeoMap'
 import { useCatalog } from '../hooks/useCatalog'
@@ -20,6 +22,7 @@ export function MapaClustersPage() {
   const [runId, setRunId] = useState('')
   const [payload, setPayload] = useState<MapPayload | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [selectedMunicipio, setSelectedMunicipio] = useState<string | null>(null)
 
   useEffect(() => {
     if (!catalog) {
@@ -66,6 +69,7 @@ export function MapaClustersPage() {
       )
       .then((result) => {
         setPayload(result)
+        setSelectedMunicipio(null)
         if (!result.municipio_count) {
           setError('Nenhum município clusterizado para os filtros selecionados.')
         }
@@ -74,6 +78,21 @@ export function MapaClustersPage() {
         setError(err instanceof Error ? err.message : 'Falha ao carregar mapa'),
       )
   }, [culturaSlug, algoritmo, runId])
+
+  const brandLegend = useMemo(() => {
+    if (!payload) {
+      return []
+    }
+    return payload.legend.map((item, index) => ({
+      ...item,
+      color: clusterColor(index),
+    }))
+  }, [payload])
+
+  const palette = useMemo(
+    () => new Map(brandLegend.map((item) => [item.label, item.color])),
+    [brandLegend],
+  )
 
   if (loading) {
     return <p>Carregando…</p>
@@ -89,12 +108,17 @@ export function MapaClustersPage() {
     )
   }
 
-  const palette = new Map((payload?.legend ?? []).map((item) => [item.label, item.color]))
+  const culturaNome =
+    catalog.culturas.find((item) => item.slug === culturaSlug)?.nome_display ?? culturaSlug
+  const algoNome =
+    catalog.algoritmos.find((item) => item.id === algoritmo)?.label ?? algoritmo
 
   return (
     <>
       <h2 className="page-title">Dashboard</h2>
-      <p className="page-caption">Mapa de Minas Gerais colorido por cluster agrícola.</p>
+      <p className="page-caption">
+        Mapa coroplético de agrupamentos produtivos — escala categórica institucional.
+      </p>
 
       <div className="filters">
         <label>
@@ -127,6 +151,25 @@ export function MapaClustersPage() {
             ))}
           </select>
         </label>
+        {payload && payload.rows.length ? (
+          <label>
+            Destacar município
+            <select
+              value={selectedMunicipio ?? ''}
+              onChange={(event) => setSelectedMunicipio(event.target.value || null)}
+            >
+              <option value="">Nenhum</option>
+              {payload.rows.map((row) => {
+                const nome = String(row.municipio ?? '')
+                return (
+                  <option key={nome} value={nome}>
+                    {nome}
+                  </option>
+                )
+              })}
+            </select>
+          </label>
+        ) : null}
       </div>
 
       {error ? <p className="warning">{error}</p> : null}
@@ -139,38 +182,41 @@ export function MapaClustersPage() {
               <strong>{payload.municipio_count}</strong>
             </div>
           </div>
-          <GeoMap
-            geojson={payload.geojson}
-            style={(feature) => {
-              const clusterId = feature?.properties?.cluster_id
-              const nome = feature?.properties?.cluster_nome as string | undefined
-              const color =
-                clusterId === null || clusterId === undefined
-                  ? '#cccccc'
-                  : (palette.get(nome ?? '') ?? '#cccccc')
-              return {
-                fillColor: color,
-                color: '#444444',
-                weight: 0.6,
-                fillOpacity: clusterId === null || clusterId === undefined ? 0.35 : 0.65,
-              }
-            }}
-            tooltipFields={[
-              { field: 'municipio', alias: 'Município' },
-              { field: 'cluster_nome', alias: 'Cluster' },
-              { field: 'algoritmo', alias: 'Algoritmo' },
-            ]}
-          />
-          <div className="legend">
-            {payload.legend.map((item) => (
-              <div className="legend-item" key={item.label}>
-                <span className="swatch" style={{ background: item.color }} />
-                {item.label}
-              </div>
-            ))}
+          <div className="map-layout">
+            <GeoMap
+              geojson={payload.geojson}
+              selectedMunicipio={selectedMunicipio}
+              style={(feature) => {
+                const clusterId = feature?.properties?.cluster_id
+                const nome = feature?.properties?.cluster_nome as string | undefined
+                const missing = clusterId === null || clusterId === undefined
+                const color = missing ? MAP_MISSING : (palette.get(nome ?? '') ?? MAP_MISSING)
+                return {
+                  fillColor: color,
+                  color: '#CDD6CD',
+                  weight: 0.5,
+                  fillOpacity: missing ? 0.4 : 0.78,
+                  className: missing ? 'map-poly-missing' : undefined,
+                }
+              }}
+              tooltipFields={[
+                { field: 'municipio', alias: 'Município' },
+                { field: 'cluster_nome', alias: 'Cluster' },
+                { field: 'algoritmo', alias: 'Algoritmo' },
+              ]}
+            />
+            <MapLegend
+              indicator={`Agrupamento — ${culturaNome}`}
+              unit="Categoria de cluster"
+              period={`Execução ${runId.slice(0, 8)}…`}
+              method={`${algoNome} · classes categóricas institucionais`}
+              source="Resultados de clustering (PAM/IBGE)"
+              stops={brandLegend.map((item) => ({ color: item.color, label: item.label }))}
+              classificationNote="Cada cor é uma categoria nominal. Não implica ordem de magnitude."
+            />
           </div>
           <div className="panel">
-            <h3>Dados do mapa</h3>
+            <h3>Tabela (alternativa à cor)</h3>
             <DataTable rows={payload.rows} />
           </div>
         </>

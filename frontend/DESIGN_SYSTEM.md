@@ -57,6 +57,21 @@ Símbolo: `src/components/BrandMark.tsx`. Favicon: `public/favicon.svg`.
 
 Na home, **Visão prática** e **Visão científica** coexistem no mesmo produto (produtor e pesquisador).
 
+## Cartografia
+
+Módulo: `src/cartography/` (`scales.ts`, `MapLegend.tsx`).
+
+| Escala | Uso |
+|--------|-----|
+| Verde Cerrado sequencial | Produção, produtividade, território |
+| Terra e vegetação (divergente) | Crescimento, anomalia, desvio |
+| Azul das águas | Precipitação (futuro) |
+| Terra mineira | Temperatura (futuro) |
+| Ouro do campo | Mercado (futuro) |
+| Categorias institucionais | Clusters e culturas |
+
+Regras: fundo OSM (sem API key), limites discretos, município selecionado em Verde Cerrado, ausentes em cinza+hachura, zero distinto de nulo, legenda com indicador/unidade/período/método/fonte, tabela como canal não cromático. Sem arco-íris. Não usar tiles Carto sem chave.
+
 ## Restrições
 
 Sem roxo de IA, neon, glassmorphism, dark mode padrão, mascote, locomotiva literal ou infantilização do campo.

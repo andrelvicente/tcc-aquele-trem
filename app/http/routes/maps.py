@@ -31,25 +31,34 @@ from app.queries.producao import (
 
 router = APIRouter(tags=["maps"])
 
+# Cartografia Cerrado editorial / Terra e Evidência (espelha frontend/src/cartography).
 _CORES_CULTURA = {
-    "soja": "#2ca02c",
-    "milho": "#ffbf00",
-    "cana_de_acucar": "#ff7f0e",
-    "cafe_arabica": "#8c564b",
-    "cafe_canephora": "#9467bd",
+    "soja": "#527B59",
+    "milho": "#946719",
+    "cana_de_acucar": "#B75B39",
+    "cafe_arabica": "#873E29",
+    "cafe_canephora": "#416D80",
 }
-_HEAT_COLORS = ("#ffffb2", "#fecc5c", "#fd8d3c", "#f03b20", "#bd0026")
+_HEAT_COLORS = (
+    "#E8EFE5",
+    "#D0DFC9",
+    "#A9C29E",
+    "#7FA77C",
+    "#527B59",
+    "#356747",
+    "#21483B",
+)
 _CLUSTER_COLORS = (
-    "#1f77b4",
-    "#ff7f0e",
-    "#2ca02c",
-    "#d62728",
-    "#9467bd",
-    "#8c564b",
-    "#e377c2",
-    "#7f7f7f",
-    "#bcbd22",
-    "#17becf",
+    "#21483B",
+    "#B75B39",
+    "#527B59",
+    "#416D80",
+    "#946719",
+    "#7FA77C",
+    "#873E29",
+    "#356747",
+    "#A9C29E",
+    "#5A8BA3",
 )
 _MEDIDAS_SOMADAS = frozenset(
     {

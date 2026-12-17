@@ -283,7 +283,61 @@ th:has(+ th) {
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: var(--border-width) solid var(--border);
-  background: var(--muted);
+  background: var(--canvas);
+  flex: 1;
+  min-width: 0;
+}
+
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  align-items: start;
+}
+
+.map-legend h3 {
+  margin-bottom: var(--space-3);
+}
+
+.map-legend-meta {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-caption);
+}
+
+.map-legend-meta div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: var(--space-2);
+}
+
+.map-legend-meta dt {
+  margin: 0;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.map-legend-meta dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.map-legend-stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-body-sm);
+}
+
+.map-legend-stops li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
 }
 
 .legend {
@@ -301,10 +355,35 @@ th:has(+ th) {
 }
 
 .swatch {
-  width: 0.85rem;
-  height: 0.85rem;
+  width: 0.95rem;
+  height: 0.95rem;
   display: inline-block;
   border-radius: 2px;
+  flex-shrink: 0;
+  border: var(--border-width) solid rgb(32 42 37 / 12%);
+  margin-top: 0.15rem;
+}
+
+.swatch-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--map-missing),
+    var(--map-missing) 2px,
+    #dfe5df 2px,
+    #dfe5df 4px
+  ) !important;
+}
+
+.swatch-zero {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.map-tooltip {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  border: var(--border-width) solid var(--border) !important;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
 }
 
 .chat-log {
@@ -569,6 +648,10 @@ button:disabled {
   }
 
   .two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .map-layout {
     grid-template-columns: 1fr;
   }
 }

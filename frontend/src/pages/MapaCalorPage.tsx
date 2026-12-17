@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import { api } from '../api/client'
+import { MapLegend } from '../cartography/MapLegend'
+import {
+  CATEGORICAL_CROPS,
+  MAP_MISSING,
+  SEQUENTIAL_CERRADO,
+  colorForBreaks,
+  cropColor,
+  formatClassLabel,
+  sampleScale,
+} from '../cartography/scales'
 import { DataTable } from '../components/DataTable'
 import { GeoMap } from '../components/GeoMap'
 import { useCatalog } from '../hooks/useCatalog'
@@ -15,22 +25,6 @@ const CULTURA_LABEL: Record<string, string> = {
   cafe_canephora: 'Café canephora',
 }
 
-function heatColor(value: number | null | undefined, breaks: number[], colors: string[]): string {
-  if (value === null || value === undefined || Number.isNaN(value)) {
-    return '#cccccc'
-  }
-  if (breaks.length < 2) {
-    return colors[colors.length - 1] ?? '#bd0026'
-  }
-  for (let index = 0; index < breaks.length - 1; index += 1) {
-    if (value <= breaks[index + 1]) {
-      const colorIndex = Math.min(index, colors.length - 1)
-      return colors[colorIndex] ?? '#bd0026'
-    }
-  }
-  return colors[colors.length - 1] ?? '#bd0026'
-}
-
 export function MapaCalorPage() {
   const { catalog, error: catalogError, loading } = useCatalog()
   const [visao, setVisao] = useState<'predominante' | 'uma'>('predominante')
@@ -40,6 +34,7 @@ export function MapaCalorPage() {
   const [periodo, setPeriodo] = useState('todos')
   const [payload, setPayload] = useState<MapaPayload | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [selectedMunicipio, setSelectedMunicipio] = useState<string | null>(null)
 
   useEffect(() => {
     if (!catalog) {
@@ -90,6 +85,7 @@ export function MapaCalorPage() {
       .then((result) => {
         setPayload(result)
         setError(null)
+        setSelectedMunicipio(null)
         if (!result.municipio_count) {
           setError('Nenhum município com dado para os filtros selecionados.')
         }
@@ -101,10 +97,29 @@ export function MapaCalorPage() {
 
   const caption = useMemo(() => {
     if (visao === 'predominante') {
-      return 'Municípios de Minas Gerais coloridos pela cultura de maior valor.'
+      return 'Municípios de Minas Gerais coloridos pela cultura de maior valor (mapa coroplético).'
     }
-    return 'Municípios de Minas Gerais coloridos por uma medida da produção agrícola.'
+    return 'Mapa coroplético municipal pela medida selecionada — Verde Cerrado institucional.'
   }, [visao])
+
+  const heatColors = useMemo(() => {
+    const classes = Math.min(7, Math.max(5, (payload?.breaks.length ?? 6) - 1 || 5))
+    return sampleScale(SEQUENTIAL_CERRADO, classes)
+  }, [payload?.breaks.length])
+
+  const sequentialStops = useMemo(() => {
+    if (!payload || payload.breaks.length < 2) {
+      return []
+    }
+    const stops = []
+    for (let i = 0; i < payload.breaks.length - 1; i += 1) {
+      stops.push({
+        color: heatColors[Math.min(i, heatColors.length - 1)]!,
+        label: formatClassLabel(payload.breaks[i]!, payload.breaks[i + 1]!),
+      })
+    }
+    return stops
+  }, [payload, heatColors])
 
   if (loading) {
     return <p>Carregando…</p>
@@ -121,6 +136,12 @@ export function MapaCalorPage() {
   }
 
   const medidaLabel = catalog.producao_variables[variavel] ?? variavel
+  const periodLabel =
+    periodo === 'todos' ? 'Toda a base histórica (PAM/IBGE)' : `Ano ${periodo}`
+  const method =
+    payload && payload.breaks.length > 2
+      ? 'Quebras por quantis (distribuição enviesada) ou intervalo linear'
+      : 'Intervalo contínuo (mín–máx)'
 
   return (
     <>
@@ -171,11 +192,31 @@ export function MapaCalorPage() {
             ))}
           </select>
         </label>
+        {payload && payload.rows.length ? (
+          <label>
+            Destacar município
+            <select
+              value={selectedMunicipio ?? ''}
+              onChange={(event) => setSelectedMunicipio(event.target.value || null)}
+            >
+              <option value="">Nenhum</option>
+              {payload.rows.map((row) => {
+                const nome = String(row.municipio ?? '')
+                return (
+                  <option key={nome} value={nome}>
+                    {nome}
+                  </option>
+                )
+              })}
+            </select>
+          </label>
+        ) : null}
       </div>
 
       {variavel === 'rendimento_medio' && periodo === 'todos' ? (
         <p className="info">
-          Rendimento do período, em kg/ha: produção total dividida pela área colhida.
+          Rendimento do período, em kg/ha: produção total dividida pela área colhida. Não
+          representa resolução de talhão.
         </p>
       ) : null}
       {error ? <p className="warning">{error}</p> : null}
@@ -199,54 +240,78 @@ export function MapaCalorPage() {
             ) : null}
           </div>
 
-          <GeoMap
-            geojson={payload.geojson}
-            style={(feature) => {
-              if (visao === 'predominante') {
-                const slug = feature?.properties?.cultura_slug as string | undefined
-                const entry = payload.legend.find((item) => item.slug === slug)
-                return {
-                  fillColor: entry?.color ?? '#cccccc',
-                  color: '#444444',
-                  weight: 0.4,
-                  fillOpacity: slug ? 0.75 : 0.35,
+          <div className="map-layout">
+            <GeoMap
+              geojson={payload.geojson}
+              selectedMunicipio={selectedMunicipio}
+              style={(feature) => {
+                if (visao === 'predominante') {
+                  const slug = feature?.properties?.cultura_slug as string | undefined
+                  const missing = !slug
+                  return {
+                    fillColor: missing ? MAP_MISSING : cropColor(slug),
+                    color: '#CDD6CD',
+                    weight: 0.45,
+                    fillOpacity: missing ? 0.4 : 0.82,
+                    className: missing ? 'map-poly-missing' : undefined,
+                  }
                 }
+                const valor = feature?.properties?.valor as number | null | undefined
+                const missing = valor === null || valor === undefined
+                return {
+                  fillColor: colorForBreaks(valor, payload.breaks, heatColors),
+                  color: '#CDD6CD',
+                  weight: 0.45,
+                  fillOpacity: missing ? 0.4 : 0.82,
+                  className: missing ? 'map-poly-missing' : undefined,
+                }
+              }}
+              tooltipFields={
+                visao === 'predominante'
+                  ? [
+                      { field: 'municipio', alias: 'Município' },
+                      { field: 'cultura_exibicao', alias: 'Cultura' },
+                      { field: 'valor_exibicao', alias: 'Valor' },
+                    ]
+                  : [
+                      { field: 'municipio', alias: 'Município' },
+                      { field: 'valor_exibicao', alias: medidaLabel },
+                    ]
               }
-              const valor = feature?.properties?.valor as number | null | undefined
-              return {
-                fillColor: heatColor(valor, payload.breaks, payload.heat_colors),
-                color: '#444444',
-                weight: 0.4,
-                fillOpacity: valor === null || valor === undefined ? 0.35 : 0.75,
-              }
-            }}
-            tooltipFields={
-              visao === 'predominante'
-                ? [
-                    { field: 'municipio', alias: 'Município' },
-                    { field: 'cultura_exibicao', alias: 'Cultura' },
-                    { field: 'valor_exibicao', alias: 'Valor' },
-                  ]
-                : [
-                    { field: 'municipio', alias: 'Município' },
-                    { field: 'valor_exibicao', alias: medidaLabel },
-                  ]
-            }
-          />
+            />
 
-          {visao === 'predominante' ? (
-            <div className="legend">
-              {payload.legend.map((item) => (
-                <div className="legend-item" key={item.slug}>
-                  <span className="swatch" style={{ background: item.color }} />
-                  {CULTURA_LABEL[item.slug] ?? item.slug} — {item.count}
-                </div>
-              ))}
-            </div>
-          ) : null}
+            {visao === 'predominante' ? (
+              <MapLegend
+                indicator="Cultura predominante"
+                unit={medidaLabel}
+                period={periodLabel}
+                method="Maior valor por município (café total excluído)"
+                source="IBGE PAM · SIDRA 5457"
+                stops={Object.entries(CATEGORICAL_CROPS).map(([slug, color]) => ({
+                  color,
+                  label: `${CULTURA_LABEL[slug] ?? slug}${
+                    payload.legend.find((item) => item.slug === slug)
+                      ? ` — ${payload.legend.find((item) => item.slug === slug)!.count} mun.`
+                      : ''
+                  }`,
+                }))}
+                classificationNote="Unidade espacial: município. Sem inferência de propriedade."
+              />
+            ) : (
+              <MapLegend
+                indicator={medidaLabel}
+                unit={medidaLabel}
+                period={periodLabel}
+                method={method}
+                source="IBGE PAM · SIDRA 5457"
+                stops={sequentialStops}
+                classificationNote="Escala sequencial Verde Cerrado (5–7 classes). Valores observados."
+              />
+            )}
+          </div>
 
           <div className="panel">
-            <h3>Dados do mapa</h3>
+            <h3>Tabela (alternativa à cor)</h3>
             <DataTable rows={payload.rows} />
           </div>
         </>
