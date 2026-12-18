@@ -186,6 +186,7 @@ export function MapaClustersPage() {
             <GeoMap
               geojson={payload.geojson}
               selectedMunicipio={selectedMunicipio}
+              onSelectMunicipio={setSelectedMunicipio}
               style={(feature) => {
                 const clusterId = feature?.properties?.cluster_id
                 const nome = feature?.properties?.cluster_nome as string | undefined
@@ -194,8 +195,8 @@ export function MapaClustersPage() {
                 return {
                   fillColor: color,
                   color: '#CDD6CD',
-                  weight: 0.5,
-                  fillOpacity: missing ? 0.4 : 0.78,
+                  weight: 0.4,
+                  fillOpacity: missing ? 0.4 : 0.9,
                   className: missing ? 'map-poly-missing' : undefined,
                 }
               }}

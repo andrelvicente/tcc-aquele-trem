@@ -288,6 +288,16 @@ th:has(+ th) {
   min-width: 0;
 }
 
+/* OSM silenciado: tiles só ancoram; o coroplético lê primeiro. */
+.map-frame--quiet .leaflet-tile-pane {
+  filter: grayscale(1) contrast(0.88) brightness(1.06);
+  opacity: 0.42;
+}
+
+.map-frame--quiet .leaflet-overlay-pane {
+  filter: none;
+}
+
 .map-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);

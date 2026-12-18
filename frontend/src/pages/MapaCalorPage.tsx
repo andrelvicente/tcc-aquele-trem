@@ -244,6 +244,7 @@ export function MapaCalorPage() {
             <GeoMap
               geojson={payload.geojson}
               selectedMunicipio={selectedMunicipio}
+              onSelectMunicipio={setSelectedMunicipio}
               style={(feature) => {
                 if (visao === 'predominante') {
                   const slug = feature?.properties?.cultura_slug as string | undefined
@@ -251,8 +252,8 @@ export function MapaCalorPage() {
                   return {
                     fillColor: missing ? MAP_MISSING : cropColor(slug),
                     color: '#CDD6CD',
-                    weight: 0.45,
-                    fillOpacity: missing ? 0.4 : 0.82,
+                    weight: 0.4,
+                    fillOpacity: missing ? 0.4 : 0.9,
                     className: missing ? 'map-poly-missing' : undefined,
                   }
                 }
@@ -261,8 +262,8 @@ export function MapaCalorPage() {
                 return {
                   fillColor: colorForBreaks(valor, payload.breaks, heatColors),
                   color: '#CDD6CD',
-                  weight: 0.45,
-                  fillOpacity: missing ? 0.4 : 0.82,
+                  weight: 0.4,
+                  fillOpacity: missing ? 0.4 : 0.9,
                   className: missing ? 'map-poly-missing' : undefined,
                 }
               }}

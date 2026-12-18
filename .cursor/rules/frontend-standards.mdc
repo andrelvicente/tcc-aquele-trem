@@ -12,7 +12,7 @@ The UI lives in `frontend/` (Vite, React, TypeScript). It talks only to `/api` t
 - Brand: Cerrado editorial. Official logos in `frontend/img/` (`logo_branca.svg`, `logo_verde.svg`, `icone.png`). Use `BrandMark`; do not invent a second mark. Tokens: `frontend/src/styles/tokens.css`. Guide: `frontend/DESIGN_SYSTEM.md`.
 - Fonts: Sora (display), Source Sans 3 (body), IBM Plex Mono (data). Do not default to Inter/Roboto/Arial.
 - Palette Terra e Evidência: `--brand #21483B`, `--soil #B75B39`, `--crop #A9B88C`, `--canvas #F5F7F4`. No purple SaaS, neon, or AI glow.
-- Charts use Plotly.js. Maps use Leaflet + OpenStreetMap (no API key). Colors from `frontend/src/cartography/scales.ts` (Verde Cerrado). No rainbow scales; do not use Carto tiles without a key.
+- Charts use Plotly.js. Maps use Leaflet + OpenStreetMap (no API key); quiet the tile pane with `.map-frame--quiet` so the choropleth leads. Colors from `frontend/src/cartography/scales.ts` (Verde Cerrado). No rainbow scales; do not use Carto tiles without a key. `GeoMap` fits bounds to the GeoJSON and supports hover + click select.
 - Empty-state and failure copy stays in Portuguese.
 - Chat history and `previous_intent` stay in the browser. Feedback posts `/api/chat/feedback`.
 - Shared filter labels come from `GET /api/catalog`. Do not hard-code crop or model lists in the client when the catalog already provides them.
